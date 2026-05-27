@@ -7,10 +7,8 @@
 
 def cargar_datos_notas(nombre_archivo):
     """
-    Lee el archivo de notas (CSV) y carga:
-    - Lista de cursos (fila 1)
-    - Lista de estudiantes (fila 2)
-    - Matriz de notas (restantes filas)
+    Lee el archivo de notas (CSV), carga las listas/matrices correspondientes,
+    y muestra de forma ordenada e inmediata toda la información en pantalla.
     """
     cursos = []
     estudiantes = []
@@ -21,6 +19,7 @@ def cargar_datos_notas(nombre_archivo):
     archivo.close()
     
     if len(lineas) < 3:
+        print("[Error] El archivo no contiene suficientes datos.")
         return cursos, estudiantes, notas
 
     # 1. Procesar la primera línea: Cursos
@@ -65,6 +64,31 @@ def cargar_datos_notas(nombre_archivo):
             fila_notas.append(float(nota_actual))
             
         notas.append(fila_notas)
+        
+    # --- MOSTRAR LA INFORMACIÓN DETALLADA INMEDIATAMENTE ---
+    print("\n==================================================================")
+    print("           INFORMACIÓN DETALLADA DE LAS NOTAS CARGADAS           ")
+    print("==================================================================")
+    
+    # Imprimir los nombres de los cursos en la cabecera
+    print("Estudiante\t|", end="")
+    for cur in cursos:
+        print("\t" + cur, end="")
+    print("\n------------------------------------------------------------------")
+    
+    # Imprimir cada estudiante con sus respectivas notas en los cursos
+    for i in range(len(estudiantes)):
+        print(str(estudiantes[i]) + "\t|", end="")
+        for j in range(len(cursos)):
+            val_nota = notas[i][j]
+            if val_nota == -1:
+                print("\tCanc.", end="")
+            elif val_nota == -2:
+                print("\tN.M.", end="")
+            else:
+                print("\t" + str(val_nota), end="")
+        print()
+    print("==================================================================")
         
     return cursos, estudiantes, notas
 
@@ -111,7 +135,7 @@ def mayor_nota_estudiante(documento, estudiantes, cursos, notas):
 
 
 def calcular_promedio_estudiante(fila_notas):
-    """Calcula el promedio ignorando -1 y -2."""
+    """Calcula el promedio ignorando -1 (cancelado) y -2 (no matriculado)."""
     suma = 0.0
     conteo = 0
     for nota in fila_notas:
@@ -141,7 +165,7 @@ def ordenar_promedios_burbuja(estudiantes, notas):
                 
     print("\n--- ESTUDIANTES ORDENADOS POR PROMEDIO (MAYOR A MENOR) ---")
     for idx in indices:
-        print(f"Documento: {estudiantes[idx]} | Promedio: {promedios[idx]:.2f}")
+        print("Documento: " + str(estudiantes[idx]) + " | Promedio: " + str(promedios[idx]))
 
 
 def contar_cursos_matriculados(fila_notas):
@@ -173,7 +197,7 @@ def ordenar_cantidad_cursos_seleccion(estudiantes, notas):
         
     print("\n--- ESTUDIANTES ORDENADOS POR CANTIDAD DE CURSOS ---")
     for idx in indices:
-        print(f"Documento: {estudiantes[idx]} | Cursos Matriculados: {cantidades[idx]}")
+        print("Documento: " + str(estudiantes[idx]) + " | Cursos Matriculados: " + str(cantidades[idx]))
 
 
 # ==========================================
@@ -181,9 +205,16 @@ def ordenar_cantidad_cursos_seleccion(estudiantes, notas):
 # ==========================================
 
 def cargar_historico_matriculas(nombre_archivo):
-    """Lee el archivo CSV histórico y extrae los años (x) y estudiantes (y)."""
+    """
+    Lee el archivo CSV histórico. Retorna:
+    - matriz_datos: [[año1, estudiantes1], [año2, estudiantes2]...] requerido por plots.py
+    - reales: Lista simple con las cantidades de estudiantes [estudiantes1, estudiantes2...]
+    - anios: Lista simple con los años [año1, año2...]
+    Muestra la información de forma detallada inmediatamente.
+    """
+    matriz_datos = []
+    reales = []
     anios = []
-    matriculados = []
     
     archivo = open(nombre_archivo, 'r')
     lineas = archivo.readlines()
@@ -206,10 +237,24 @@ def cargar_historico_matriculas(nombre_archivo):
             else:
                 dato_mat += char
                 
-        anios.append(float(dato_anio))
-        matriculados.append(float(dato_mat))
+        val_anio = float(dato_anio)
+        val_mat = float(dato_mat)
         
-    return anios, matriculados
+        anios.append(val_anio)
+        reales.append(val_mat)
+        matriz_datos.append([val_anio, val_mat])
+        
+    # --- MOSTRAR LA INFORMACIÓN DETALLADA INMEDIATAMENTE ---
+    print("\n=====================================")
+    print("   DATOS HISTÓRICOS DE MATRÍCULAS    ")
+    print("=====================================")
+    print("Año\t\t|\tEstudiantes")
+    print("-------------------------------------")
+    for i in range(len(anios)):
+        print(str(int(anios[i])) + "\t\t|\t" + str(int(reales[i])))
+    print("=====================================")
+        
+    return matriz_datos, reales, anios
 
 
 def calcular_regresion_lineal(lista_x, a, b):
