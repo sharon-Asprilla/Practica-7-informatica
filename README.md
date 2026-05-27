@@ -1,1 +1,3 @@
-"# Practica-7-informatica" 
+## practica 7 final de informatica 
+
+
