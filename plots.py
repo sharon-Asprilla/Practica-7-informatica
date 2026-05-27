@@ -16,11 +16,15 @@ def plot_data(data, regression_line, years):
   data = np.array(data)
 
   plt.figure(figsize=(10, 6))
-  plt.plot(data[:, 0], data[:, 1], 'o', label='Data Points')
+  # Graficar datos históricos (todos menos el último punto)
+  plt.plot(data[:-1, 0], data[:-1, 1], 'bo', label='Datos Históricos')
+  # Graficar el punto de predicción (el último) de forma distinta
+  plt.plot(data[-1, 0], data[-1, 1], 'gs', label='Punto Estimado')
   plt.plot(years, regression_line, 'r', label='Linear Regression')
   plt.grid(True)
   plt.legend()
   plt.title('Historical Data and Linear Regression')
   plt.xlabel('Year')
   plt.ylabel('Students Enrolled')
+  plt.savefig("regresion_matriculados.png") # Guarda la gráfica en un archivo
   plt.show()
